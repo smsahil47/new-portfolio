@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" width="1280" height="400" role="img" aria-label="Shaikh Mohammed Sahil — Full-stack developer. I build the whole picture.">
+  <defs>
+    <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse">
+      <path d="M26 0H0V26" fill="none" stroke="#8db3ff" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+    <pattern id="grid-major" width="130" height="130" patternUnits="userSpaceOnUse">
+      <path d="M130 0H0V130" fill="none" stroke="#8db3ff" stroke-opacity="0.1" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="glow" cx="22%" cy="50%" r="45%">
+      <stop offset="0" stop-color="#2649b5" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#2649b5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="88%" cy="20%" r="40%">
+      <stop offset="0" stop-color="#2649b5" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#2649b5" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fadeR" x1="0" x2="1">
+      <stop offset="0.55" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0.15"/>
+    </linearGradient>
+    <mask id="traceMask"><rect width="1280" height="400" fill="url(#fadeR)"/></mask>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+  </defs>
+
+  <style>
+    .trace { fill: none; stroke: #8db3ff; stroke-opacity: .22; stroke-width: 1.4; }
+    .via { fill: #0a0e1a; stroke: #8db3ff; stroke-opacity: .45; stroke-width: 1.4; }
+    .pulse { fill: none; stroke: #b4cdff; stroke-width: 2.2; stroke-linecap: round;
+             stroke-dasharray: 40 1400; animation: run 4.8s linear infinite; }
+    .p2 { animation-delay: -1.2s; animation-duration: 5.6s; }
+    .p3 { animation-delay: -2.6s; animation-duration: 4.2s; }
+    .p4 { animation-delay: -3.4s; animation-duration: 6.2s; }
+    .p5 { animation-delay: -0.6s; animation-duration: 5.1s; }
+    @keyframes run { from { stroke-dashoffset: 1440; } to { stroke-dashoffset: 0; } }
+
+    .logo-line { fill: none; stroke: #b4cdff; stroke-width: 2; stroke-dasharray: 900; stroke-dashoffset: 900;
+                 animation: draw 2.2s cubic-bezier(.65,0,.35,1) .2s forwards, hide .7s ease 2.5s forwards; }
+    @keyframes hide { to { opacity: 0; } }
+    .logo-fill { fill: #ece6da; opacity: 0; animation: fill .9s ease 1.9s forwards; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    @keyframes fill { to { opacity: 1; } }
+
+    .reveal { opacity: 0; animation: up .9s cubic-bezier(.2,.7,.2,1) forwards; }
+    .r1 { animation-delay: 1.1s; } .r2 { animation-delay: 1.4s; } .r3 { animation-delay: 1.7s; } .r4 { animation-delay: 2.1s; }
+    @keyframes up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+    .caret { animation: blink 1s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .dot { animation: ping 1.8s ease-out infinite; transform-origin: 912px 318px; }
+    @keyframes ping { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(3.2); } }
+
+    .mono { font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .sans { font-family: "Geist", "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pulse, .caret, .dot { animation: none; }
+      .logo-line { animation: none; stroke-dashoffset: 0; }
+      .logo-fill, .reveal { animation: none; opacity: 1; }
+    }
+  </style>
+
+  <!-- board -->
+  <rect width="1280" height="400" fill="#0a0e1a"/>
+  <rect width="1280" height="400" fill="url(#grid)"/>
+  <rect width="1280" height="400" fill="url(#grid-major)"/>
+  <rect width="1280" height="400" fill="url(#glow)"/>
+  <rect width="1280" height="400" fill="url(#glow2)"/>
+
+  <!-- routed traces: 26px grid, 45° turns -->
+  <g mask="url(#traceMask)">
+    <g id="traces">
+      <path class="trace" d="M1280 52H1066L1040 78H858L832 104H702"/>
+      <path class="trace" d="M1280 130H1170L1118 182H962L936 156H780"/>
+      <path class="trace" d="M1280 234H1196L1170 260H1014L962 312H780"/>
+      <path class="trace" d="M1280 338H1118L1092 364H858L832 390H624"/>
+      <path class="trace" d="M1144 0V26L1118 52V78"/>
+      <path class="trace" d="M988 400V364L1014 338H1066"/>
+    </g>
+    <path class="pulse" d="M1280 52H1066L1040 78H858L832 104H702"/>
+    <path class="pulse p2" d="M1280 130H1170L1118 182H962L936 156H780"/>
+    <path class="pulse p3" d="M1280 234H1196L1170 260H1014L962 312H780"/>
+    <path class="pulse p4" d="M1280 338H1118L1092 364H858L832 390H624"/>
+    <path class="pulse p5" d="M988 400V364L1014 338H1066"/>
+    <circle class="via" cx="702" cy="104" r="4.5"/>
+    <circle class="via" cx="780" cy="156" r="4.5"/>
+    <circle class="via" cx="780" cy="312" r="4.5"/>
+    <circle class="via" cx="624" cy="390" r="4.5"/>
+    <circle class="via" cx="1118" cy="78" r="4.5"/>
+    <circle class="via" cx="1066" cy="338" r="4.5"/>
+  </g>
+
+  <!-- corner ticks -->
+  <g stroke="#8db3ff" stroke-opacity=".55" stroke-width="1.4" fill="none">
+    <path d="M28 46V28H46"/><path d="M1252 46V28H1234"/>
+    <path d="M28 354V372H46"/><path d="M1252 354V372H1234"/>
+  </g>
+  <text class="mono" x="60" y="38" font-size="11" letter-spacing="2.4" fill="#6f7586">FIG. 00 — SM / PORTFOLIO</text>
+  <text class="mono" x="1220" y="38" font-size="11" letter-spacing="2.4" fill="#6f7586" text-anchor="end">UDUPI, INDIA · IST</text>
+
+  <!-- SM monogram: outline draws, then fills -->
+  <g transform="translate(76 128) scale(0.62)">
+    <g class="logo-fill">
+      <path d="M45 0H128L217 75.5L318 0V164.5H291.5V51.5L216.5 109L121 28H4.4A43.5 43.5 0 0 1 45 0Z"/>
+      <path d="M3.5 30.5L38 55L132 79.5A42.75 42.75 0 0 1 165.5 132.5L135 112L34 85.6A43.5 43.5 0 0 1 3.5 30.5Z"/>
+      <path d="M34 135H164.7A42.9 42.9 0 0 1 124 164.5H0Z"/>
+    </g>
+    <g>
+      <path class="logo-line" d="M45 0H128L217 75.5L318 0V164.5H291.5V51.5L216.5 109L121 28H4.4A43.5 43.5 0 0 1 45 0Z"/>
+      <path class="logo-line" d="M3.5 30.5L38 55L132 79.5A42.75 42.75 0 0 1 165.5 132.5L135 112L34 85.6A43.5 43.5 0 0 1 3.5 30.5Z"/>
+      <path class="logo-line" d="M34 135H164.7A42.9 42.9 0 0 1 124 164.5H0Z"/>
+    </g>
+  </g>
+  <g stroke="#8db3ff" stroke-opacity=".5" fill="none" stroke-width="1.2">
+    <path d="M62 116V106H72"/><path d="M286 116V106H276"/>
+    <path d="M62 242V252H72"/><path d="M286 242V252H276"/>
+  </g>
+
+  <!-- copy -->
+  <line x1="326" y1="96" x2="326" y2="304" stroke="#8db3ff" stroke-opacity=".18"/>
+  <g class="reveal r1"><text class="mono" x="360" y="118" font-size="13" letter-spacing="3" fill="#8db3ff">FULL-STACK DEVELOPER</text></g>
+  <g class="reveal r2"><text class="sans" x="358" y="176" font-size="54" font-weight="600" letter-spacing="-1.6" fill="#ece6da">Shaikh Mohammed Sahil</text></g>
+  <g class="reveal r3">
+    <text x="358" y="236" font-size="38" letter-spacing="-0.6">
+      <tspan class="sans" fill="#a9adb8" font-weight="500">I build the </tspan><tspan class="mono" fill="#8db3ff">whole picture.</tspan><tspan class="mono caret" fill="#8db3ff">_</tspan>
+    </text>
+  </g>
+  <g class="reveal r4">
+    <text class="mono" x="360" y="296" font-size="13" letter-spacing="1.6" fill="#6f7586">architecture · backend systems · interfaces that feel right</text>
+    <circle class="dot" cx="912" cy="318" r="4" fill="#8db3ff"/>
+    <circle cx="912" cy="318" r="4" fill="#8db3ff"/>
+    <text class="mono" x="926" y="322" font-size="12" letter-spacing="2.2" fill="#a9adb8">OPEN TO FULL-STACK ROLES</text>
+  </g>
+</svg>
