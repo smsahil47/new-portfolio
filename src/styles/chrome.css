@@ -336,22 +336,6 @@
   background: radial-gradient(circle, rgba(141, 179, 255, 0.16) 0%, rgba(141, 179, 255, 0.05) 35%, transparent 65%);
   pointer-events: none;
 }
-.intro-axis {
-  position: absolute;
-  background: rgba(141, 179, 255, 0.22);
-}
-.intro-axis.x {
-  left: 0;
-  right: 0;
-  top: 46%;
-  height: 1px;
-}
-.intro-axis.y {
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 1px;
-}
 .intro-canvas {
   position: absolute;
   inset: 0;
@@ -446,6 +430,15 @@
   gap: 0.7rem;
   padding: 0 var(--gutter);
   text-align: center;
+}
+.intro-welcome {
+  font-family: var(--f-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.3em;
+  margin-right: -0.3em;
+  text-transform: uppercase;
+  color: var(--accent);
+  white-space: nowrap;
 }
 .intro-name {
   font-family: var(--f-mono);
@@ -927,7 +920,7 @@ html.intro-active .nav-logo {
 }
 
 /* The availability badge needs room; below this width the hero shows it instead. */
-@media (max-width: 1399px) {
+@media (max-width: 1559px) {
   .nav-status {
     display: none;
   }

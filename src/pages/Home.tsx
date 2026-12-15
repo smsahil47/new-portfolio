@@ -23,7 +23,12 @@ export default function Home() {
     if (!hash) return;
     let cancelled = false;
     whenSet("introDone").then(() => {
-      if (!cancelled) requestAnimationFrame(() => scrollToTarget(hash, false));
+      if (cancelled) return;
+      requestAnimationFrame(() => {
+        scrollToTarget(hash, false);
+        // The visit has arrived: take the section out of the address bar so a refresh starts at the top.
+        history.replaceState(history.state, "", window.location.pathname + window.location.search);
+      });
     });
     return () => {
       cancelled = true;

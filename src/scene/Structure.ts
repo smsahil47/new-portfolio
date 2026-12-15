@@ -15,16 +15,9 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
+import type { HeroScene, SceneOptions } from "./types";
 import { groundFragment, groundVertex, structureFragment, structureVertex } from "./shaders";
 
-export interface StructureOptions {
-  canvas: HTMLCanvasElement;
-  reducedMotion: boolean;
-  /** "high" for desktops, "low" for phones and weak devices. */
-  tier: "high" | "low";
-  onReady?: (info: { columns: number; drawCalls: number }) => void;
-  onContextLost?: () => void;
-}
 
 const PALETTE = {
   bg: new Color("#0a0e1a"),
@@ -42,7 +35,7 @@ const damp = (current: number, target: number, lambda: number, dt: number) =>
  * The hero scene: a procedural field of columns that reads as architecture.
  * One instanced draw call for the structure, one for the ground plane.
  */
-export class Structure {
+export class Structure implements HeroScene {
   private renderer: WebGLRenderer;
   private scene = new Scene();
   private camera = new PerspectiveCamera(30, 1, 0.5, 220);
@@ -75,7 +68,7 @@ export class Structure {
   private disposed = false;
   private onContextLost?: () => void;
 
-  constructor(opts: StructureOptions) {
+  constructor(opts: SceneOptions) {
     this.reducedMotion = opts.reducedMotion;
     this.onContextLost = opts.onContextLost;
     this.dprCap = opts.tier === "high" ? 1.75 : 1.5;
@@ -154,7 +147,7 @@ export class Structure {
     this.scene.add(this.ground);
 
     if (this.reducedMotion) this.intro = 1;
-    opts.onReady?.({ columns: count, drawCalls: 2 });
+    opts.onReady?.({ count, unit: "columns", drawCalls: 2 });
   }
 
   resize(width: number, height: number) {

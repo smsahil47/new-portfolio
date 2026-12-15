@@ -21,6 +21,29 @@
 .scene.is-shown {
   opacity: 1;
 }
+/* A soft glow behind the shape. The scene sets where it goes; it stays invisible until it does. */
+.scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(circle var(--fr, 0px) at var(--fx, 50%) var(--fy, 50%), rgba(72, 112, 255, 0.2), rgba(72, 112, 255, 0.07) 55%, transparent 100%);
+  animation: scene-breathe 7s ease-in-out infinite alternate;
+}
+@keyframes scene-breathe {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene::after {
+    animation: none;
+  }
+}
 .scene canvas,
 .scene-fallback {
   width: 100%;
@@ -81,7 +104,7 @@
   margin-left: auto;
 }
 /* The nav carries the availability badge on wide screens. */
-@media (min-width: 1400px) {
+@media (min-width: 1560px) {
   .hero-meta .hero-status {
     display: none;
   }
@@ -150,8 +173,9 @@
 .hero-hud {
   position: absolute;
   z-index: 2;
-  left: var(--gutter);
-  right: var(--gutter);
+  /* Line up with the content column above, which stops growing at --max. */
+  left: max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter)));
+  right: max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter)));
   bottom: 1.4rem;
   display: flex;
   gap: 2rem;
@@ -163,6 +187,15 @@
   text-transform: uppercase;
   color: var(--ink-3);
   pointer-events: none;
+}
+.hero-hud > span {
+  white-space: nowrap;
+}
+/* The long caption gives way first when the bar runs short of room. */
+.hero-hud > span:nth-child(3) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .hero-hud time {
   color: var(--ink-2);

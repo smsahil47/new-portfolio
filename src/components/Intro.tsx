@@ -214,8 +214,6 @@ export default function Intro({ waitForScene }: { waitForScene: boolean }) {
       const tl = gsap.timeline();
       tl.timeScale(1 / PACE);
       tl.from(".intro-grid", { autoAlpha: 0, scale: 1.12, duration: 1.4, ease: "expo.out" }, 0);
-      tl.from(".intro-axis.x", { scaleX: 0, duration: 1.1, ease: "expo.inOut" }, 0.05);
-      tl.from(".intro-axis.y", { scaleY: 0, duration: 1.1, ease: "expo.inOut" }, 0.12);
       tl.from(".intro-corner", { autoAlpha: 0, scale: 1.6, duration: 0.8, ease: "expo.out", stagger: 0.06 }, 0.3);
       tl.from(".intro-dim", { autoAlpha: 0, y: 6, duration: 0.6, ease: "power3.out" }, 0.55);
       tl.from(".intro-hud > *", { autoAlpha: 0, y: 10, duration: 0.8, ease: "power3.out", stagger: 0.06 }, 0.1);
@@ -229,6 +227,7 @@ export default function Intro({ waitForScene }: { waitForScene: boolean }) {
         { attr: { x1: LOGO_VIEWBOX.w + 20, x2: LOGO_VIEWBOX.w + 160 }, duration: 0.9, ease: "power2.inOut" },
         2.15,
       );
+      tl.from(".intro-welcome", { autoAlpha: 0, y: 6, duration: 0.7, ease: "power3.out" }, 1.7);
       tl.from(".intro-role", { autoAlpha: 0, y: 8, duration: 0.7, ease: "power3.out" }, 2.45);
     });
 
@@ -359,14 +358,14 @@ export default function Intro({ waitForScene }: { waitForScene: boolean }) {
           }, 0);
           return;
         }
-        gsap.killTweensOf(".intro-fill, .intro-stroke, .intro-stroke path, .intro-role, #intro-shine");
+        gsap.killTweensOf(".intro-fill, .intro-stroke, .intro-stroke path, .intro-role, .intro-welcome, #intro-shine");
         gsap.set(".intro-fill", { opacity: 1 });
         // Fly the mark into the navbar logo, if it is on screen.
         const navLogo = document.querySelector<SVGElement>(".nav-logo");
         const to = navLogo?.getBoundingClientRect();
         const from = svg.getBoundingClientRect();
         tl.to(".intro-stroke", { opacity: 0, duration: 0.25 }, 0);
-        tl.to(".intro-hud, .intro-caption, .intro-axis, .intro-corner, .intro-dim, .intro-glow, .intro-grid", { autoAlpha: 0, duration: 0.35, ease: "power2.out" }, 0);
+        tl.to(".intro-hud, .intro-caption, .intro-corner, .intro-dim, .intro-glow, .intro-grid", { autoAlpha: 0, duration: 0.35, ease: "power2.out" }, 0);
         if (to && to.width > 0 && to.top > -to.height && from.width > 0) {
           tl.to(svg, { x: to.left - from.left, y: to.top - from.top, scale: to.width / from.width, transformOrigin: "0 0", duration: 1.05, ease: "expo.inOut" }, 0.05);
         } else {
@@ -428,8 +427,6 @@ export default function Intro({ waitForScene }: { waitForScene: boolean }) {
       </div>
       <div className="intro-grid" aria-hidden="true" />
       <div className="intro-glow" aria-hidden="true" />
-      <i className="intro-axis x" aria-hidden="true" />
-      <i className="intro-axis y" aria-hidden="true" />
       <canvas ref={canvas} className="intro-canvas" aria-hidden="true" />
 
       <div ref={stage} className="intro-stage" aria-hidden="true">
@@ -466,6 +463,7 @@ export default function Intro({ waitForScene }: { waitForScene: boolean }) {
       </div>
 
       <div className="intro-caption" aria-hidden="true">
+        <span className="intro-welcome">Welcome to my portfolio</span>
         <span ref={name} className="intro-name">
           {NAME}
         </span>

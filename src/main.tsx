@@ -1,3 +1,4 @@
+import "./lib/boot";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/geist";
@@ -8,8 +9,6 @@ import "./styles/home.css";
 import "./styles/work.css";
 import "./styles/case.css";
 import App from "./App";
-
-if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

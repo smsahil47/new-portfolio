@@ -7,6 +7,7 @@ import Magnetic from "../components/Magnetic";
 import { signal, useSignal } from "../lib/intro";
 import { gsap, ScrollTrigger, useReducedMotion } from "../lib/motion";
 import type { SceneHandle } from "../scene/SceneCanvas";
+import type { SceneInfo } from "../scene/types";
 
 const SceneCanvas = lazy(() => import("../scene/SceneCanvas"));
 
@@ -16,7 +17,8 @@ export default function Hero() {
   const reduced = useReducedMotion();
   const introDone = useSignal("introDone");
   const time = useClock(profile.timezone);
-  const [info, setInfo] = useState<{ columns: number; drawCalls: number } | null>(null);
+  const [info, setInfo] = useState<SceneInfo | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
 
   // Staged entrance once the loader has lifted.
   useIsoLayoutEffect(() => {
@@ -59,7 +61,7 @@ export default function Hero() {
   return (
     <section ref={root} className="hero" id="top" aria-labelledby="hero-title">
       <Suspense fallback={null}>
-        <SceneCanvas ref={scene} reducedMotion={reduced} onInfo={setInfo} onReady={() => signal("sceneReady")} />
+        <SceneCanvas ref={scene} reducedMotion={reduced} onInfo={setInfo} onReady={() => signal("sceneReady")} onStatus={setStatus} />
       </Suspense>
       <div className="hero-veil" aria-hidden="true" />
 
@@ -118,7 +120,7 @@ export default function Hero() {
           <time>{time}</time>
         </span>
         <span className="hide-sm">
-          {info ? `fig. 01 — ${info.columns.toLocaleString("en-IN")} columns · ${info.drawCalls} draw calls · move your cursor` : "fig. 01 — plan drawing"}
+          {info ? `fig. 01 — ${info.count.toLocaleString("en-US")} ${info.unit} · ${info.drawCalls} draw call${info.drawCalls === 1 ? "" : "s"}${status ? ` · rendering ${status}` : ""} · move, click` : "fig. 01 — plan drawing"}
         </span>
         <span className="hero-scroll">
           Scroll <ArrowUpRight size={12} style={{ transform: "rotate(135deg)" }} />
