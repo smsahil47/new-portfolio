@@ -255,7 +255,7 @@ export default function Work() {
     <section ref={ref} id="work" className="work" style={themeVars(intro)} data-tone="dark" aria-labelledby="work-title" tabIndex={-1}>
       <div ref={headRef} className="work-head">
         <span className="eyebrow" data-reveal="fade">
-          01 — Selected work
+          02 — Selected work
         </span>
         <h2 id="work-title" className="display">
           <span className="mask">

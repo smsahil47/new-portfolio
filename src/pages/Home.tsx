@@ -38,8 +38,8 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <Work />
       <About />
+      <Work />
       <Expertise />
       <Experience />
       <Principles />

@@ -24,7 +24,7 @@ export default function About() {
 
         <div className="about-copy">
           <span className="eyebrow" data-reveal="fade">
-            02 — About
+            01 — About
           </span>
           <h2 id="about-title" className="h2">
             <span className="mask">
