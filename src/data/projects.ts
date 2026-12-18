@@ -51,6 +51,14 @@ export interface Film {
   note: string;
 }
 
+export interface Variant {
+  name: string;
+  client: string;
+  status: string;
+  summary: string;
+  points: Feature[];
+}
+
 export type DiagramKind = "karvex" | "game-terminal" | "evince" | "econo";
 
 export interface Project {
@@ -77,6 +85,8 @@ export interface Project {
   dataNote?: string;
   film?: Film;
   links?: { label: string; href: string }[];
+  /** A customised build of the product for another client. */
+  variant?: Variant;
 }
 
 export const projects: Project[] = [
@@ -138,6 +148,20 @@ export const projects: Project[] = [
     diagramTitle: "Where the rules live",
     diagramCaption: "Every request runs as the signed-in user. Nothing below the browser trusts what the browser sends.",
     dataNote: "Screens captured from the production build running against the project's own mocked API. Business names and figures are demo data.",
+    variant: {
+      name: "KARVEX Billing Solutions",
+      client: "An Ayurveda shop",
+      status: "Delivered, in use",
+      summary:
+        "A second, simpler app customised for an Ayurveda shop's counter. It runs on the same Supabase backend, sign-in and Row-Level Security as KARVEX, with its own shop functions in Postgres, and is shaped around how the shop actually bills: quick entry at the counter, customers who pay later, and the shop's logo on every bill.",
+      points: [
+        { title: "Owner and counter logins", body: "Two sign-in tabs. Counter staff only see Billing and Expenses; the owner sees every bill and who made it." },
+        { title: "Counter billing", body: "Items typed straight into the bill with a search dropdown, one discount at the end in % or ₹, and Cash, UPI or bank transfer. Bills run INV-1, INV-2, …" },
+        { title: "Pay-later balances", body: "A bill can leave a balance against the customer's name and phone, and a Balance page records what they pay later, in parts." },
+        { title: "Stock", body: "One inventory page: items with date received, quantity and unit, stock in and out, and the same product at several prices as separate rows." },
+        { title: "Bills & reports", body: "Printed bills with the shop's logo, showing Paid and Balance when money is still due; daily and monthly reports, profit & loss and expenses." },
+      ],
+    },
   },
   {
     slug: "game-terminal",

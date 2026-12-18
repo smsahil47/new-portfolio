@@ -100,9 +100,17 @@ function Chapter({ project }: { project: Project }) {
       {project.film && filmOpen && <FilmDialog film={project.film} name={project.name} onClose={() => setFilmOpen(false)} />}
 
       <div className="chapter-body">
-        <p className="chapter-lede" data-reveal>
-          {project.summary}
-        </p>
+        <div className="chapter-intro">
+          <p className="chapter-lede" data-reveal>
+            {project.summary}
+          </p>
+          {project.variant && (
+            <p className="chapter-variant" data-reveal>
+              Also customised as <strong>{project.variant.name}</strong> for {project.variant.client.charAt(0).toLowerCase() + project.variant.client.slice(1)}.{" "}
+              <span>{project.variant.status}</span>
+            </p>
+          )}
+        </div>
         <ul className="chapter-facts">
           {project.facts.map((f, i) => (
             <li key={f.label} data-reveal data-delay={String(0.08 * i)}>

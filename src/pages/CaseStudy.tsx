@@ -198,6 +198,32 @@ export default function CaseStudy() {
         </ul>
       </section>
 
+      {project.variant && (
+        <section className="case-built case-variant" aria-labelledby="c-variant">
+          <h2 id="c-variant" className="case-label" data-reveal="fade">
+            Customised for a client
+          </h2>
+          <div>
+            <div className="case-variant-head" data-reveal>
+              <h3>{project.variant.name}</h3>
+              <p className="case-variant-meta">
+                <span>{project.variant.client}</span>
+                <span>{project.variant.status}</span>
+              </p>
+              <p className="case-text">{project.variant.summary}</p>
+            </div>
+            <ul>
+              {project.variant.points.map((f, k) => (
+                <li key={f.title} data-reveal data-delay={String((k % 3) * 0.06)}>
+                  <h3>{f.title}</h3>
+                  <p>{f.body}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
       {rest.length > 0 && (
         <section className="case-gallery" aria-label="Screens">
           {rest.map((s, k) => (
