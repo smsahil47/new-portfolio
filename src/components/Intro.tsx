@@ -1,16 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { profile } from "../data/profile";
-import { projects } from "../data/projects";
 import { signal, whenSet } from "../lib/intro";
 import { gsap, lockScroll, prefersReducedMotion } from "../lib/motion";
 import { LOGO_PATHS, LOGO_VIEWBOX } from "../lib/logo";
 
-const SLATS = 8;
 /** Tempo: 1 is the original choreography, higher is slower. The exit is slowed a little less. */
 const PACE = 1.4;
 const EXIT_PACE = 1.3;
-const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>_#*+=";
-const NAME = profile.name.toUpperCase();
+const WORDS = profile.name.split(" ");
 
 type Particles = {
   n: number;
@@ -97,8 +94,9 @@ export default function Intro({ waitForScene }: { waitForScene: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const mark = useRef<SVGSVGElement>(null);
-  const count = useRef<HTMLSpanElement>(null);
-  const name = useRef<HTMLSpanElement>(null);
+  const pct = useRef<HTMLSpanElement>(null);
+  const state = useRef<HTMLSpanElement>(null);
+  const bar = useRef<HTMLElement>(null);
   // Plays on every full page load (including refresh); in-app navigation never remounts it.
   const [gone, setGone] = useState(false);
   const [touch] = useState(() => window.matchMedia("(hover: none)").matches);
@@ -164,25 +162,17 @@ export default function Intro({ waitForScene }: { waitForScene: boolean }) {
     };
     window.addEventListener("pointermove", onMove, { passive: true });
 
-    // Real readiness, reported line by line.
+    // Real readiness: fonts, and the hero scene when the visit starts on the home page.
     const ready = { fonts: false, scene: !waitForScene };
-    const mark0 = (key: string) => el.querySelector(`[data-step="${key}"]`)?.setAttribute("data-state", "ok");
     let alive = true;
     void (document.fonts?.ready ?? Promise.resolve()).then(() => {
-      if (!alive) return;
-      ready.fonts = true;
-      mark0("fonts");
+      if (alive) ready.fonts = true;
     });
     if (waitForScene) {
       void whenSet("sceneReady").then(() => {
-        if (!alive) return;
-        ready.scene = true;
-        mark0("scene");
+        if (alive) ready.scene = true;
       });
-    } else {
-      mark0("scene");
     }
-    mark0("routes");
 
     let skip = false;
     const onSkip = (e: Event) => {
@@ -201,57 +191,32 @@ export default function Intro({ waitForScene }: { waitForScene: boolean }) {
     let exitAt = -1;
     let shown = 0;
     let raf = 0;
-    let nameDone = false;
 
     // ---- Entrance choreography (DOM layers) ----
     ctx.add(() => {
       if (reduced) {
         gsap.set(".intro-fill", { opacity: 1 });
         gsap.set(".intro-stroke", { opacity: 0 });
-        gsap.from(".intro-hud, .intro-caption, .intro-stage", { autoAlpha: 0, duration: 0.4 });
+        gsap.from(".intro-top, .intro-foot, .intro-caption, .intro-stage", { autoAlpha: 0, duration: 0.4 });
         return;
       }
       const tl = gsap.timeline();
       tl.timeScale(1 / PACE);
-      tl.from(".intro-grid", { autoAlpha: 0, scale: 1.12, duration: 1.4, ease: "expo.out" }, 0);
-      tl.from(".intro-corner", { autoAlpha: 0, scale: 1.6, duration: 0.8, ease: "expo.out", stagger: 0.06 }, 0.3);
-      tl.from(".intro-dim", { autoAlpha: 0, y: 6, duration: 0.6, ease: "power3.out" }, 0.55);
-      tl.from(".intro-hud > *", { autoAlpha: 0, y: 10, duration: 0.8, ease: "power3.out", stagger: 0.06 }, 0.1);
-      tl.from(".intro-glow", { autoAlpha: 0, scale: 0.6, duration: 2.2, ease: "power2.out" }, 0.3);
+      tl.from(".intro-top > *, .intro-foot", { autoAlpha: 0, y: 8, duration: 0.9, ease: "power3.out", stagger: 0.08 }, 0.1);
+      tl.from(".intro-glow", { autoAlpha: 0, duration: 2.4, ease: "power2.out" }, 0.4);
       tl.fromTo(".intro-stroke path", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.9, ease: "power2.inOut", stagger: 0.08 }, 1.45);
       tl.to(".intro-fill", { opacity: 1, duration: 0.6, ease: "power2.out" }, 2.0);
-      tl.to(".intro-stroke", { opacity: 0.35, duration: 0.6 }, 2.15);
+      tl.to(".intro-stroke", { opacity: 0, duration: 0.6 }, 2.15);
       tl.fromTo(
         "#intro-shine",
         { attr: { x1: -160, x2: -20 } },
         { attr: { x1: LOGO_VIEWBOX.w + 20, x2: LOGO_VIEWBOX.w + 160 }, duration: 0.9, ease: "power2.inOut" },
         2.15,
       );
-      tl.from(".intro-welcome", { autoAlpha: 0, y: 6, duration: 0.7, ease: "power3.out" }, 1.7);
-      tl.from(".intro-role", { autoAlpha: 0, y: 8, duration: 0.7, ease: "power3.out" }, 2.45);
+      tl.from(".intro-welcome", { autoAlpha: 0, y: 6, duration: 0.8, ease: "power3.out" }, 1.6);
+      tl.from(".intro-word > span", { yPercent: 110, duration: 1.0, ease: "expo.out", stagger: 0.07 }, 1.8);
+      tl.from(".intro-role", { autoAlpha: 0, y: 8, duration: 0.8, ease: "power3.out" }, 2.3);
     });
-
-    const scramble = (t: number) => {
-      const el2 = name.current;
-      if (!el2 || nameDone) return;
-      const start = reduced ? 0 : 1.75;
-      if (t < start - 0.25) return;
-      let out = "";
-      let settled = 0;
-      for (let i = 0; i < NAME.length; i++) {
-        const ch = NAME[i]!;
-        const at = start + i * 0.032;
-        if (ch === " " || t >= at || reduced) {
-          out += ch;
-          settled++;
-        } else {
-          out += GLYPHS[(Math.random() * GLYPHS.length) | 0];
-        }
-      }
-      el2.textContent = out;
-      el2.style.opacity = "1";
-      if (settled === NAME.length) nameDone = true;
-    };
 
     const draw = (t: number, dt: number) => {
       g.clearRect(0, 0, vw, vh);
@@ -324,12 +289,9 @@ export default function Intro({ waitForScene }: { waitForScene: boolean }) {
     const exit = (t: number) => {
       exitAt = t;
       el.setAttribute("data-phase", "exit");
-      for (const k of ["fonts", "scene", "routes", "ready"]) mark0(k);
-      if (shown < 100 && count.current) count.current.textContent = "100";
-      if (name.current) {
-        name.current.textContent = NAME;
-        name.current.style.opacity = "1";
-      }
+      if (pct.current) pct.current.textContent = "100";
+      if (bar.current) bar.current.style.transform = "scaleX(1)";
+      if (state.current) state.current.textContent = "Ready";
       if (P) {
         const mx = box.left + box.width / 2;
         const my = box.top + box.height / 2;
@@ -349,7 +311,6 @@ export default function Intro({ waitForScene }: { waitForScene: boolean }) {
       }
       ctx.add(() => {
         const tl = gsap.timeline({ onComplete: finish });
-        if (!reduced) tl.timeScale(1 / EXIT_PACE);
         if (reduced) {
           tl.to(el, { autoAlpha: 0, duration: 0.35 });
           tl.add(() => {
@@ -358,20 +319,23 @@ export default function Intro({ waitForScene }: { waitForScene: boolean }) {
           }, 0);
           return;
         }
-        gsap.killTweensOf(".intro-fill, .intro-stroke, .intro-stroke path, .intro-role, .intro-welcome, #intro-shine");
+        tl.timeScale(1 / EXIT_PACE);
+        gsap.killTweensOf(".intro-fill, .intro-stroke, .intro-stroke path, .intro-role, .intro-welcome, .intro-word > span, .intro-top > *, .intro-foot, #intro-shine");
         gsap.set(".intro-fill", { opacity: 1 });
+        gsap.set(".intro-word > span", { yPercent: 0 });
         // Fly the mark into the navbar logo, if it is on screen.
         const navLogo = document.querySelector<SVGElement>(".nav-logo");
         const to = navLogo?.getBoundingClientRect();
         const from = svg.getBoundingClientRect();
         tl.to(".intro-stroke", { opacity: 0, duration: 0.25 }, 0);
-        tl.to(".intro-hud, .intro-caption, .intro-corner, .intro-dim, .intro-glow, .intro-grid", { autoAlpha: 0, duration: 0.35, ease: "power2.out" }, 0);
+        tl.to(".intro-word > span", { yPercent: -110, duration: 0.6, ease: "power3.in", stagger: 0.04 }, 0);
+        tl.to(".intro-welcome, .intro-role, .intro-top, .intro-foot, .intro-glow", { autoAlpha: 0, duration: 0.4, ease: "power2.out" }, 0);
         if (to && to.width > 0 && to.top > -to.height && from.width > 0) {
           tl.to(svg, { x: to.left - from.left, y: to.top - from.top, scale: to.width / from.width, transformOrigin: "0 0", duration: 1.05, ease: "expo.inOut" }, 0.05);
         } else {
           tl.to(svg, { scale: 0.6, autoAlpha: 0, duration: 0.6, ease: "power3.in" }, 0.05);
         }
-        tl.to(".intro-slats > i", { scaleY: 0, duration: 0.95, ease: "expo.inOut", stagger: { each: 0.045, from: "center" } }, 0.12);
+        tl.fromTo(".intro-curtain", { clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 100% 0%)", duration: 1.0, ease: "expo.inOut" }, 0.2);
         tl.add(() => {
           lockScroll(false);
           signal("introDone");
@@ -392,11 +356,11 @@ export default function Intro({ waitForScene }: { waitForScene: boolean }) {
         const time = Math.min(1, t / (reduced ? 0.5 : T_ASSEMBLE));
         const target = 100 * Math.min(time, isReady ? 1 : 0.9);
         shown += (target - shown) * Math.min(1, dt * 10);
-        if (count.current) count.current.textContent = String(Math.round(shown)).padStart(3, "0");
+        if (pct.current) pct.current.textContent = String(Math.round(shown)).padStart(3, "0");
+        if (bar.current) bar.current.style.transform = `scaleX(${(shown / 100).toFixed(4)})`;
         const minT = reduced ? 0.5 : T_ASSEMBLE;
         if (skip || (t >= minT && isReady) || t >= minT + 3) exit(t);
       }
-      scramble(t);
       draw(t, dt);
       raf = requestAnimationFrame(frame);
     };
@@ -420,22 +384,17 @@ export default function Intro({ waitForScene }: { waitForScene: boolean }) {
   return (
     <div ref={root} className="intro" role="status" aria-live="polite">
       <span className="sr-only">Loading the portfolio of {profile.name}</span>
-      <div className="intro-slats" aria-hidden="true">
-        {Array.from({ length: SLATS }, (_, i) => (
-          <i key={i} />
-        ))}
+      <div className="intro-curtain" aria-hidden="true">
+        <div className="intro-glow" />
       </div>
-      <div className="intro-grid" aria-hidden="true" />
-      <div className="intro-glow" aria-hidden="true" />
       <canvas ref={canvas} className="intro-canvas" aria-hidden="true" />
 
+      <div className="intro-top" aria-hidden="true">
+        <span>Portfolio</span>
+        <span>{profile.place}</span>
+      </div>
+
       <div ref={stage} className="intro-stage" aria-hidden="true">
-        <span className="intro-corner tl" />
-        <span className="intro-corner tr" />
-        <span className="intro-corner bl" />
-        <span className="intro-corner br" />
-        <span className="intro-dim w">{LOGO_VIEWBOX.w}</span>
-        <span className="intro-dim h">{LOGO_VIEWBOX.h}</span>
         <svg ref={mark} className="intro-mark" viewBox={`0 0 ${LOGO_VIEWBOX.w} ${LOGO_VIEWBOX.h}`}>
           <defs>
             <linearGradient id="intro-shine" gradientUnits="userSpaceOnUse" x1="-160" y1="0" x2="-20" y2="40">
@@ -464,46 +423,27 @@ export default function Intro({ waitForScene }: { waitForScene: boolean }) {
 
       <div className="intro-caption" aria-hidden="true">
         <span className="intro-welcome">Welcome to my portfolio</span>
-        <span ref={name} className="intro-name">
-          {NAME}
+        <span className="intro-name">
+          {WORDS.map((w) => (
+            <span key={w} className="intro-word">
+              <span>{w}</span>
+            </span>
+          ))}
         </span>
         <span className="intro-role">
-          {profile.role} — {profile.location.split(",")[0]}, India
+          {profile.role} · {profile.location.split(",")[0]}, India
         </span>
       </div>
 
-      <div className="intro-hud" aria-hidden="true">
-        <span className="intro-hud-tr">{profile.place}</span>
-        <ul className="intro-log">
-          <li data-step="fonts">
-            <b />
-            fonts <em>geist · geist mono</em>
-          </li>
-          <li data-step="scene">
-            <b />
-            {waitForScene ? (
-              <>
-                scene <em>three.js</em>
-              </>
-            ) : (
-              <>
-                route <em>{window.location.pathname}</em>
-              </>
-            )}
-          </li>
-          <li data-step="routes">
-            <b />
-            work <em>{projects.length} case studies</em>
-          </li>
-          <li data-step="ready">
-            <b />
-            ready
-          </li>
-        </ul>
-        <div className="intro-count">
-          <span ref={count}>000</span>
-          <small>{touch ? "Tap to skip" : "Press any key to skip"}</small>
-        </div>
+      <div className="intro-foot" aria-hidden="true">
+        <span ref={state}>Loading</span>
+        <span className="intro-pct">
+          <span ref={pct}>000</span>
+        </span>
+        <span className="intro-line">
+          <i ref={bar} />
+        </span>
+        <small className="intro-skip">{touch ? "Tap to skip" : "Press any key to skip"}</small>
       </div>
     </div>
   );
